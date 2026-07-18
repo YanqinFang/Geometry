@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometry</title>
+<style>
+  :root{
+    --navy:#1F3864; --gold:#B8860B; --ink:#22303f; --sub:#5b6b7b;
+    --bg:#f4f6f9; --card:#ffffff; --line:#e2e7ee;
+    --ang:#2563eb; --tri:#dc2626; --cs:#7c3aed; --rt:#059669;
+    --poly:#d97706; --cir:#db2777; --vol:#0891b2; --coord:#4338ca;
+    --ok:#1c8a4b; --bad:#c0392b;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);}
+  header{background:linear-gradient(135deg,var(--navy),#2c4f8c);color:#fff;padding:26px 20px 22px;text-align:center;}
+  header h1{margin:0 0 6px;font-size:1.9em;}
+  header p.tag{margin:0 0 14px;color:#cdd8ea;font-size:0.98em;}
+  header p.welcome{max-width:760px;margin:0 auto;font-size:0.92em;line-height:1.5;color:#e8edf6;}
+  .namebar{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap;}
+  .namebar input{padding:8px 12px;border-radius:8px;border:none;font-size:0.95em;width:220px;}
+  .namebar button{padding:8px 16px;border-radius:8px;border:none;background:var(--gold);color:#fff;font-weight:600;cursor:pointer;}
+  .namebar button:hover{background:#a07408;}
+
+  .stats{display:flex;justify-content:center;gap:34px;background:#fff;border-bottom:1px solid var(--line);padding:14px;flex-wrap:wrap;}
+  .stat{text-align:center;}
+  .stat .num{font-size:1.5em;font-weight:800;color:var(--navy);}
+  .stat .lab{font-size:0.78em;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;}
+
+  .layout{display:flex;max-width:1180px;margin:22px auto;gap:20px;padding:0 16px;align-items:flex-start;}
+  .main{flex:1;min-width:0;}
+  .side{width:290px;flex-shrink:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;}
+  .panel h2{margin:0 0 10px;font-size:1.05em;color:var(--navy);}
+
+  .controls-row{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;}
+  .diffpick, .typepick{display:flex;gap:6px;align-items:center;}
+  .diffpick button, .typepick button{border:1px solid var(--line);background:#fafbfc;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:0.88em;font-weight:600;color:var(--sub);}
+  .diffpick button.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .typepick button.active{background:var(--gold);color:#fff;border-color:var(--gold);}
+  .actionrow{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .actionrow button{padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600;font-size:0.9em;}
+  .actionrow button.primary{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .actionrow button.primary:hover{background:#16294c;}
+  .actionrow button:hover{background:#f1f3f6;}
+
+  .quizbox{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);}
+  .quizbox label{font-size:0.85em;color:var(--sub);display:flex;flex-direction:column;gap:4px;}
+  .quizbox input[type=number]{width:70px;padding:6px;border:1px solid var(--line);border-radius:6px;}
+  .quizbox .qsum{font-size:0.85em;color:var(--sub);}
+
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;color:#fff;font-size:0.72em;font-weight:700;letter-spacing:.03em;margin-right:6px;}
+  .stars{color:var(--gold);font-size:0.85em;}
+
+  .qtitle{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .qtext{font-size:1.12em;line-height:1.6;margin:12px 0;}
+  .qtext .fig{color:var(--sub);}
+
+  .choices{display:grid;gap:10px;margin:14px 0;}
+  .choice{border:1px solid var(--line);border-radius:9px;padding:11px 14px;cursor:pointer;font-size:0.98em;background:#fafbfc;}
+  .choice:hover{background:#eef2f8;}
+  .choice.correct{background:#e6f6ec;border-color:var(--ok);}
+  .choice.wrong{background:#fdecea;border-color:var(--bad);}
+  .choice.disabled{pointer-events:none;opacity:0.85;}
+
+  .fillrow{display:flex;gap:10px;align-items:center;margin:14px 0;flex-wrap:wrap;}
+  .fillrow input{padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:1em;width:220px;}
+  .fillrow button{padding:10px 16px;border-radius:8px;border:none;background:var(--navy);color:#fff;font-weight:700;cursor:pointer;}
+  .fillrow button:hover{background:#16294c;}
+
+  .feedback{margin-top:12px;padding:12px 14px;border-radius:9px;font-size:0.94em;line-height:1.55;display:none;}
+  .feedback.show{display:block;}
+  .feedback.ok{background:#e6f6ec;border:1px solid var(--ok);color:#175c34;}
+  .feedback.bad{background:#fdecea;border:1px solid var(--bad);color:#8f2d20;}
+  .feedback .sol{margin-top:8px;color:var(--ink);}
+
+  .hintbox{background:#fff8e6;border:1px solid #f0d792;border-radius:9px;padding:11px 14px;font-size:0.88em;margin-top:10px;display:none;color:#6b520c;}
+  .hintbox.show{display:block;}
+  .tip{background:#eef4ff;border:1px solid #c7d8f7;border-radius:9px;padding:10px 14px;font-size:0.85em;color:#274a86;margin-top:14px;}
+
+  .placeholder{color:var(--sub);font-size:0.95em;padding:20px 4px;}
+
+  .side h3{margin:0 0 10px;font-size:0.98em;color:var(--navy);}
+  .grp{margin-bottom:6px;border-radius:8px;overflow:hidden;border:1px solid var(--line);}
+  .grp-hdr{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:#f7f9fc;cursor:pointer;font-weight:700;font-size:0.88em;color:var(--ink);}
+  .grp-hdr:hover{background:#eef1f6;}
+  .grp-toggle{font-weight:900;color:var(--sub);}
+  .grp-body{display:none;padding:4px 0;}
+  .grp-body.open{display:block;}
+  .topicbtn{display:block;width:100%;text-align:left;background:none;border:none;padding:7px 16px;font-size:0.85em;color:var(--sub);cursor:pointer;border-left:3px solid transparent;}
+  .topicbtn:hover{background:#f4f6f9;}
+  .topicbtn.active{color:var(--ink);font-weight:700;background:#f0f3f8;}
+
+  .quizsummary{text-align:center;padding:20px;}
+  .quizsummary .big{font-size:2.2em;font-weight:800;color:var(--navy);}
+
+  footer{text-align:center;padding:22px;color:var(--sub);font-size:0.82em;}
+
+  @media(max-width:860px){ .layout{flex-direction:column;} .side{width:100%;} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📏 Geometry</h1>
+  <p class="tag">Angles &amp; Lines &middot; Triangles &middot; Circles &middot; Area &amp; Volume &middot; Coordinate Geometry — Easy to Hard</p>
+  <p class="welcome">👋 Welcome! Take your time and don't worry about mistakes — they're part of learning. Work through a few problems, then enter your name and submit your score.</p>
+  <div class="namebar">
+    <span>👤</span>
+    <input id="studentName" type="text" placeholder="Your name">
+    <button onclick="submitScore()">📤 Submit Score</button>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="num" id="statAttempted">0</div><div class="lab">attempted</div></div>
+  <div class="stat"><div class="num" id="statCorrect">0</div><div class="lab">correct</div></div>
+  <div class="stat"><div class="num" id="statAcc">—</div><div class="lab">accuracy</div></div>
+</div>
+
+<div class="layout">
+  <div class="main">
+
+    <div class="panel">
+      <div class="controls-row">
+        <div class="diffpick" id="diffPick">
+          <button data-d="easy" class="active">⭐ Easy</button>
+          <button data-d="medium">⭐⭐ Medium</button>
+          <button data-d="hard">⭐⭐⭐ Hard</button>
+        </div>
+        <div class="typepick" id="typePick">
+          <button data-t="mc" class="active">🔘 Multiple Choice</button>
+          <button data-t="fill">✏️ Fill-in</button>
+        </div>
+      </div>
+      <div class="actionrow">
+        <button class="primary" onclick="newProblem()">↻ New Problem</button>
+        <button onclick="resetStats()">✕ Reset</button>
+        <button onclick="toggleHint()">💡 Show hint</button>
+        <button onclick="toggleQuizPanel()">📝 Quiz Mode — Mix MC &amp; Fill-in</button>
+      </div>
+
+      <div class="quizbox" id="quizPanel" style="display:none;">
+        <label>🔘 Multiple Choice problems:
+          <input type="number" id="quizMC" value="5" min="0" max="20">
+        </label>
+        <label>✏️ Fill-in problems:
+          <input type="number" id="quizFill" value="3" min="0" max="20">
+        </label>
+        <span class="qsum" id="quizSum">8 problems total: 5 Multiple Choice + 3 Fill-in</span>
+        <button class="primary" onclick="startQuiz()">▶ Start Quiz</button>
+      </div>
+    </div>
+
+    <div class="panel" id="quizStatusPanel" style="display:none;">
+      <strong id="quizProgress">Question 1 / 8</strong>
+      <button style="float:right;" onclick="endQuiz()">✕ End Quiz</button>
+    </div>
+
+    <div class="panel" id="problemPanel">
+      <div class="qtitle" id="qTitle"></div>
+      <div id="qBody">
+        <p class="placeholder">Select a topic from the right panel, then press "New Problem".</p>
+      </div>
+    </div>
+
+    <div class="tip">🧭 <strong>Stuck? Try 3-S:</strong> <strong>Simple</strong> small numbers → <strong>Specific</strong> one worked example → <strong>Systematic</strong> same steps on the real problem.</div>
+
+    <div class="panel" id="quizResultPanel" style="display:none;"></div>
+  </div>
+
+  <div class="side">
+    <h3>📋 Choose Topic</h3>
+    <div id="sidebar"></div>
+  </div>
+</div>
+
+<footer>Geometry &middot; © 2026 Prof. Fang Math &middot; All rights reserved.</footer>
+
+<script>
+/* ============================= HELPERS ============================= */
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function choice(arr){return arr[randInt(0,arr.length-1)];}
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=randInt(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function gcdOf(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+function fracStr(num,den){
+  if(den<0){num=-num;den=-den;}
+  const g=gcdOf(num,den);
+  num=num/g; den=den/g;
+  if(den===1) return `${num}`;
+  return `${num}/${den}`;
+}
+function round1(x){return Math.round(x*10)/10;}
+function uniq(arr){return [...new Set(arr)];}
+
+const PY_TRIPLES=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[7,24,25],[9,12,15],[20,21,29],[12,16,20],[9,40,41],[10,24,26],[18,24,30],[16,30,34],[15,20,25]];
+
+/* Build two linear expressions a*x+b and c*x+d that are EQUAL at some integer x (a != c). */
+function algEq(rangeX,rangeCoef,rangeConst){
+  rangeX=rangeX||[5,25]; rangeCoef=rangeCoef||[1,6]; rangeConst=rangeConst||[-15,35];
+  let a,c;
+  do{ a=randInt(rangeCoef[0],rangeCoef[1]); c=randInt(rangeCoef[0],rangeCoef[1]); }while(a===c);
+  const x=randInt(rangeX[0],rangeX[1]);
+  const b=randInt(rangeConst[0],rangeConst[1]);
+  const d=a*x+b-c*x;
+  return {a,b,c,d,x,val:a*x+b};
+}
+
+/* Build n linear expressions whose values sum to `total` at some integer x. */
+function algSum(total,n,rangeX,rangeCoef,rangeConstEach){
+  rangeX=rangeX||[5,20]; rangeCoef=rangeCoef||[1,4]; rangeConstEach=rangeConstEach||[-10,20];
+  let best=null;
+  for(let attempt=0; attempt<25; attempt++){
+    const x=randInt(rangeX[0],rangeX[1]);
+    const terms=[]; let sumSoFar=0;
+    for(let i=0;i<n-1;i++){
+      const a=randInt(rangeCoef[0],rangeCoef[1]);
+      const b=randInt(rangeConstEach[0],rangeConstEach[1]);
+      terms.push({a,b}); sumSoFar+=a*x+b;
+    }
+    const aLast=randInt(rangeCoef[0],rangeCoef[1]);
+    const bLast= total - sumSoFar - aLast*x;
+    terms.push({a:aLast,b:bLast});
+    const ok = terms.every(t=>Math.abs(t.b)<=60);
+    const withVals = terms.map(t=>({a:t.a,b:t.b,val:t.a*x+t.b}));
+    if(ok){ return {x, terms: withVals}; }
+    best = {x, terms: withVals};
+  }
+  return best;
+}
+
+function exprStr(a,b,varName){
+  varName=varName||'x';
+  let s = (a===1? varName : `${a}${varName}`);
+  if(b>0) s+=` + ${b}`; else if(b<0) s+=` − ${Math.abs(b)}`;
+  return s;
+}
+
+function withPiAlt(coeff){
+  return {answer:`${coeff}π`, alt:[ (coeff*Math.PI).toFixed(1), (coeff*Math.PI).toFixed(2) ]};
+}
+function withRadicalAlt(n,radicand){
+  return {answer:`${n}√${radicand}`, alt:[ (n*Math.sqrt(radicand)).toFixed(1), (n*Math.sqrt(radicand)).toFixed(2) ]};
+}
+function withFracAlt(num,den){
+  const s=fracStr(num,den);
+  if(!s.includes('/')) return {answer:s, alt:[]};
+  return {answer:s, alt:[ (num/den).toFixed(3), (num/den).toFixed(2) ]};
+}
+
+function numDistractors(correctVal,opts){
+  opts=opts||{};
+  const decimals = !!opts.decimals;
+  const spread = opts.spread || Math.max(2, Math.round(Math.abs(correctVal)*0.2)+1);
+  const suffix = opts.suffix || '';
+  const prefix = opts.prefix || '';
+  const set = new Set();
+  const out=[];
+  let guardCount=0;
+  while(out.length<3 && guardCount<60){
+    guardCount++;
+    let delta = choice([-2,-1,1,2])*randInt(1,spread);
+    let val = correctVal + delta;
+    if(opts.min!==undefined && val<opts.min) continue;
+    let s = decimals? round1(val).toString() : Math.round(val).toString();
+    if(s===String(decimals?round1(correctVal):Math.round(correctVal)) || set.has(s)) continue;
+    set.add(s); out.push(prefix+s+suffix);
+  }
+  while(out.length<3){ out.push(prefix+(correctVal+out.length+3)+suffix); }
+  return out;
+}
+
+/* Guarantee 3 distractors that are never equal (after normalize) to the answer or each other. */
+function genericBackfill(answer, excludeSet){
+  let m;
+  if((m=answer.match(/^\(([-\d.]+),\s*([-\d.]+)\)$/))){
+    const x=parseFloat(m[1]), y=parseFloat(m[2]);
+    for(let i=1;i<25;i++){
+      const cands=[`(${x+i}, ${y})`,`(${x}, ${y+i})`,`(${x-i}, ${y-i})`,`(${x+i}, ${y+i})`,`(${x-i}, ${y})`];
+      for(const c of cands){ if(!excludeSet.has(normalize(c))) return c; }
+    }
+  } else if((m=answer.match(/^(-?\d+)\/(-?\d+)$/))){
+    const n=parseInt(m[1]), den=parseInt(m[2]);
+    for(let i=1;i<25;i++){
+      const c=fracStr(n+i, den);
+      if(!excludeSet.has(normalize(c))) return c;
+    }
+  } else if((m=answer.match(/^(-?\d+(?:\.\d+)?)π$/))){
+    const coeff=parseFloat(m[1]);
+    for(let i=1;i<30;i++){
+      const c=`${coeff + (i%2===0?i:-i)}π`;
+      if(!excludeSet.has(normalize(c))) return c;
+    }
+  } else if((m=answer.match(/^(-?\d+(?:\.\d+)?)√(\d+)$/))){
+    const n=parseFloat(m[1]), rad=m[2];
+    for(let i=1;i<30;i++){
+      const c=`${n + (i%2===0?i:-i)}√${rad}`;
+      if(!excludeSet.has(normalize(c))) return c;
+    }
+  } else if((m=answer.match(/^(-?\d+(?:\.\d+)?)°$/))){
+    const v=parseFloat(m[1]);
+    for(let i=1;i<40;i++){
+      const cand = Math.round(v + (i%2===0? i*3 : -i*3));
+      if(cand<=0) continue;
+      const c=`${cand}°`;
+      if(!excludeSet.has(normalize(c))) return c;
+    }
+  } else if(/^-?\d+(\.\d+)?$/.test(answer)){
+    const v=parseFloat(answer);
+    for(let i=1;i<40;i++){
+      const c = answer.includes('.')? (v+(i%2===0?i*0.5:-i*0.5)).toFixed(1) : `${Math.round(v+(i%2===0?i*2:-i*2))}`;
+      if(!excludeSet.has(normalize(c))) return c;
+    }
+  } else if(answer.length<=3 && /^[A-Z]+$/.test(answer)){
+    const pool=['SSS','SAS','ASA','AAS','HL'];
+    for(const c of pool){ if(!excludeSet.has(normalize(c))) return c; }
+  }
+  let suffixTry = answer + '.';
+  let guard=0;
+  while(excludeSet.has(normalize(suffixTry)) && guard<10){ suffixTry+='.'; guard++; }
+  return suffixTry;
+}
+
+function buildChoiceSet(p){
+  const seen = new Set([normalize(p.answer)]);
+  const wrongs = [];
+  (p.distract? p.distract(): []).forEach(w=>{
+    const n = normalize(w);
+    if(!seen.has(n)){ seen.add(n); wrongs.push(w); }
+  });
+  while(wrongs.length < 3){
+    const nb = genericBackfill(p.answer, seen);
+    seen.add(normalize(nb));
+    wrongs.push(nb);
+  }
+  return wrongs.slice(0,3);
+}
+
+/* ============================= ANSWER CHECKING ============================= */
+function normalize(s){
+  if(s===undefined||s===null) return '';
+  s = String(s).trim().toLowerCase();
+  s = s.replace(/\s+/g,'');
+  s = s.replace(/−/g,'-');
+  s = s.replace(/sqrt\(([^)]+)\)/g,'√$1');
+  s = s.replace(/sqrt/g,'√');
+  s = s.replace(/pi/g,'π');
+  s = s.replace(/°/g,'');
+  s = s.replace(/√\(([^)]+)\)/g,'√$1');
+  s = s.replace(/[()]/g,'');
+  return s;
+}
+function answerMatches(userStr, correctStr, altList){
+  const u = normalize(userStr);
+  if(u==='') return false;
+  const options=[correctStr, ...(altList||[])];
+  return options.some(o=>normalize(o)===u);
+}
+
+/* ============================= TOPIC DEFINITIONS ============================= */
+const GROUPS = [
+  {id:'ang',  icon:'📍', name:'Angles &amp; Lines', color:'var(--ang)'},
+  {id:'tri',  icon:'🔺', name:'Triangles', color:'var(--tri)'},
+  {id:'cs',   icon:'⚖️', name:'Congruence &amp; Similarity', color:'var(--cs)'},
+  {id:'rt',   icon:'📐', name:'Right Triangles &amp; Trig', color:'var(--rt)'},
+  {id:'poly', icon:'⬠', name:'Polygons &amp; Quadrilaterals', color:'var(--poly)'},
+  {id:'cir',  icon:'⭕', name:'Circles', color:'var(--cir)'},
+  {id:'vol',  icon:'📦', name:'Area, Surface Area &amp; Volume', color:'var(--vol)'},
+  {id:'coord',icon:'🧭', name:'Coordinate Geometry &amp; Transformations', color:'var(--coord)'},
+];
+
+const topics = {};
+
+/* ---------- 1. ANGLES & LINES ---------- */
+topics.ang_pairs = {
+  label:'Angle Pairs', group:'ang',
+  hint:'Complementary angles sum to 90°. Supplementary angles sum to 180°. Vertical angles are always equal.',
+  gen(d){
+    if(d==='easy'){
+      const x=randInt(10,80); const other=90-x;
+      return { prompt:`Two angles are complementary. One angle measures ${x}°. What is the measure of the other angle?`,
+        answer:`${other}°`, kind:'deg',
+        distract:()=>[`${90+x}°`,`${180-x}°`,`${x}°`],
+        solution:`Complementary angles sum to 90°, so the other angle = 90° − ${x}° = ${other}°.` };
+    }
+    if(d==='medium'){
+      const x=randInt(10,170); const other=180-x;
+      return { prompt:`Two angles are supplementary. One angle measures ${x}°. What is the measure of the other angle?`,
+        answer:`${other}°`, kind:'deg',
+        distract:()=>[`${90-x>0?90-x:90+x}°`,`${x}°`,`${360-x}°`],
+        solution:`Supplementary angles sum to 180°, so the other angle = 180° − ${x}° = ${other}°.` };
+    }
+    const e=algEq([5,25],[1,6],[-15,35]);
+    return { prompt:`∠A and ∠B are vertical angles. m∠A = (${exprStr(e.a,e.b)})° and m∠B = (${exprStr(e.c,e.d)})°. Find m∠A.`,
+      answer:`${e.val}°`, kind:'deg',
+      distract:()=>numDistractors(e.val,{suffix:'°',min:1}),
+      solution:`Vertical angles are equal, so ${exprStr(e.a,e.b)} = ${exprStr(e.c,e.d)}. Solving gives x = ${e.x}, so m∠A = ${e.a}(${e.x})${e.b>=0?'+':''}${e.b} = ${e.val}°.` };
+  }
+};
+
+topics.ang_trans = {
+  label:'Parallel Lines & Transversal', group:'ang',
+  hint:'Corresponding & alternate angles are equal. Same-side (co-interior) angles are supplementary (sum to 180°).',
+  gen(d){
+    if(d==='easy'){
+      const x=randInt(20,160);
+      return { prompt:`Lines m and n are parallel and cut by a transversal. ∠1 and ∠2 are corresponding angles. If m∠1 = ${x}°, find m∠2.`,
+        answer:`${x}°`, kind:'deg',
+        distract:()=>numDistractors(x,{suffix:'°',min:1,spread:15}).concat([`${180-x}°`]).slice(0,3),
+        solution:`Corresponding angles formed by a transversal across parallel lines are congruent, so m∠2 = m∠1 = ${x}°.` };
+    }
+    if(d==='medium'){
+      const x=randInt(20,160); const other=180-x;
+      return { prompt:`Lines m and n are parallel and cut by a transversal. ∠1 and ∠2 are same-side interior angles. If m∠1 = ${x}°, find m∠2.`,
+        answer:`${other}°`, kind:'deg',
+        distract:()=>[`${x}°`, `${90-Math.abs(90-x)}°`, `${x+10}°`],
+        solution:`Same-side interior (co-interior) angles are supplementary, so m∠2 = 180° − ${x}° = ${other}°.` };
+    }
+    const e=algEq([5,20],[1,5],[-15,25]);
+    return { prompt:`Lines m and n are parallel. ∠1 and ∠2 are alternate interior angles, so they are congruent. m∠1 = (${exprStr(e.a,e.b)})° and m∠2 = (${exprStr(e.c,e.d)})°. Find m∠1.`,
+      answer:`${e.val}°`, kind:'deg',
+      distract:()=>numDistractors(e.val,{suffix:'°',min:1}),
+      solution:`Alternate interior angles are equal: ${exprStr(e.a,e.b)} = ${exprStr(e.c,e.d)}. Solving gives x = ${e.x}, so m∠1 = ${e.val}°.` };
+  }
+};
+
+topics.ang_seg = {
+  label:'Segments & Midpoint', group:'ang',
+  hint:'Midpoint = average of the two endpoints. Segment Addition: if B is between A and C, then AB + BC = AC.',
+  gen(d){
+    if(d==='easy'){
+      const A=randInt(-10,8); const k=randInt(1,10); const B=A+2*k; const M=(A+B)/2;
+      return { prompt:`Point M is the midpoint of segment AB on a number line. A is at ${A} and B is at ${B}. Find the coordinate of M.`,
+        answer:`${M}`, kind:'num',
+        distract:()=>numDistractors(M,{spread:4}),
+        solution:`Midpoint = (A + B) / 2 = (${A} + ${B}) / 2 = ${M}.` };
+    }
+    if(d==='medium'){
+      const A=randInt(-10,10); const M=randInt(-10,10); const B=2*M-A;
+      return { prompt:`M is the midpoint of AB. A is at ${A} and M is at ${M}. Find the coordinate of B.`,
+        answer:`${B}`, kind:'num',
+        distract:()=>numDistractors(B,{spread:4}),
+        solution:`Since M is the midpoint, B = 2M − A = 2(${M}) − ${A} = ${B}.` };
+    }
+    const x0=randInt(3,15); const p=randInt(1,4), q=randInt(1,10), r=randInt(1,4), s=randInt(1,10);
+    const AB=p*x0+q, BC=r*x0+s, AC=AB+BC;
+    return { prompt:`Points A, B, and C are collinear, with B between A and C. AB = (${exprStr(p,q)}), BC = (${exprStr(r,s)}), and AC = ${AC}. Solve for x, then find AB.`,
+      answer:`${AB}`, kind:'num',
+      distract:()=>numDistractors(AB,{spread:6,min:1}),
+      solution:`AB + BC = AC, so (${exprStr(p,q)}) + (${exprStr(r,s)}) = ${AC}. Solving gives x = ${x0}, so AB = ${p}(${x0})${q>=0?'+':''}${q} = ${AB}.` };
+  }
+};
+
+/* ---------- 2. TRIANGLES ---------- */
+topics.tri_sum = {
+  label:'Triangle Angle Sum', group:'tri',
+  hint:'The three interior angles of any triangle always add up to 180°.',
+  gen(d){
+    if(d==='easy'){
+      const a=randInt(20,90); const b=randInt(20,150-a); const c=180-a-b;
+      return { prompt:`A triangle has angles measuring ${a}° and ${b}°. Find the measure of the third angle.`,
+        answer:`${c}°`, kind:'deg',
+        distract:()=>numDistractors(c,{suffix:'°',min:1,spread:12}),
+        solution:`The angles of a triangle sum to 180°, so the third angle = 180° − ${a}° − ${b}° = ${c}°.` };
+    }
+    if(d==='medium'){
+      const b=randInt(20,80); const c=randInt(20,150-b); const x=180-b-c;
+      return { prompt:`A triangle has angles x, ${b}°, and ${c}°. Solve for x.`,
+        answer:`${x}°`, kind:'deg',
+        distract:()=>numDistractors(x,{suffix:'°',min:1,spread:10}),
+        solution:`x + ${b} + ${c} = 180, so x = 180 − ${b} − ${c} = ${x}.` };
+    }
+    const r=algSum(180,3,[5,20],[1,4],[-15,25]);
+    const [t1,t2,t3]=r.terms;
+    const maxVal=Math.max(t1.val,t2.val,t3.val);
+    return { prompt:`In △ABC, m∠A = (${exprStr(t1.a,t1.b)})°, m∠B = (${exprStr(t2.a,t2.b)})°, and m∠C = (${exprStr(t3.a,t3.b)})°. Solve for x, then find the measure of the largest angle.`,
+      answer:`${maxVal}°`, kind:'deg',
+      distract:()=>numDistractors(maxVal,{suffix:'°',min:1,spread:10}),
+      solution:`The three angles sum to 180°. Solving gives x = ${r.x}. The angles are ${t1.val}°, ${t2.val}°, and ${t3.val}° — the largest is ${maxVal}°.` };
+  }
+};
+
+topics.tri_ext = {
+  label:'Exterior Angle Theorem', group:'tri',
+  hint:'An exterior angle of a triangle equals the sum of the two remote (non-adjacent) interior angles.',
+  gen(d){
+    if(d==='easy'){
+      const r1=randInt(20,90), r2=randInt(20,90); const ext=r1+r2;
+      return { prompt:`In a triangle, the two remote interior angles measure ${r1}° and ${r2}°. Find the measure of the exterior angle at the third vertex.`,
+        answer:`${ext}°`, kind:'deg',
+        distract:()=>numDistractors(ext,{suffix:'°',min:1,spread:12}),
+        solution:`Exterior Angle Theorem: exterior angle = sum of remote interior angles = ${r1}° + ${r2}° = ${ext}°.` };
+    }
+    if(d==='medium'){
+      const r1=randInt(20,80); const ext=randInt(r1+20,170); const r2=ext-r1;
+      return { prompt:`An exterior angle of a triangle measures ${ext}°. One remote interior angle measures ${r1}°. Find the other remote interior angle.`,
+        answer:`${r2}°`, kind:'deg',
+        distract:()=>numDistractors(r2,{suffix:'°',min:1,spread:10}),
+        solution:`remote1 + remote2 = exterior angle, so remote2 = ${ext}° − ${r1}° = ${r2}°.` };
+    }
+    const p=randInt(1,4), q=randInt(1,15), rc=randInt(1,4), s=randInt(1,15);
+    const x0=randInt(5,20);
+    const remote1=p*x0+q, remote2=rc*x0+s, ext2=remote1+remote2;
+    return { prompt:`In a triangle, the remote interior angles are (${exprStr(p,q)})° and (${exprStr(rc,s)})°. Find the measure of the exterior angle.`,
+      answer:`${ext2}°`, kind:'deg',
+      distract:()=>numDistractors(ext2,{suffix:'°',min:1,spread:12}),
+      solution:`Exterior angle = remote1 + remote2 = (${exprStr(p,q)}) + (${exprStr(rc,s)}). At x = ${x0}, remote1 = ${remote1}° and remote2 = ${remote2}°, so the exterior angle = ${ext2}°.` };
+  }
+};
+
+topics.tri_ineq = {
+  label:'Triangle Inequality', group:'tri',
+  hint:'The third side must be less than the sum of the other two sides and greater than their difference.',
+  gen(d){
+    let a,b;
+    if(d==='easy'){ a=randInt(3,10); b=randInt(a+1,a+12); }
+    else if(d==='medium'){ a=randInt(4,15); b=randInt(a+2,a+18); }
+    else { a=randInt(6,22); b=randInt(a+3,a+25); }
+    const askLargest = d!=='medium';
+    if(askLargest){
+      const ans=a+b-1;
+      return { prompt:`Two sides of a triangle measure ${a} and ${b}. What is the greatest possible WHOLE NUMBER length for the third side?`,
+        answer:`${ans}`, kind:'num',
+        distract:()=>numDistractors(ans,{spread:4}),
+        solution:`The third side must be less than the sum of the other two sides: third side < ${a} + ${b} = ${a+b}. The greatest whole number less than ${a+b} is ${ans}.` };
+    }
+    const ans=(b-a)+1;
+    return { prompt:`Two sides of a triangle measure ${a} and ${b}. What is the smallest possible WHOLE NUMBER length for the third side?`,
+      answer:`${ans}`, kind:'num',
+      distract:()=>numDistractors(ans,{spread:4,min:1}),
+      solution:`The third side must be greater than the difference of the other two sides: third side > ${b} − ${a} = ${b-a}. The smallest whole number greater than ${b-a} is ${ans}.` };
+  }
+};
+
+/* ---------- 3. CONGRUENCE & SIMILARITY ---------- */
+const CONGRUENCE_SCENARIOS=[
+  {text:'Two triangles have three pairs of congruent corresponding sides.', ans:'SSS', level:1},
+  {text:'Two triangles have two pairs of congruent sides with the included angle also congruent.', ans:'SAS', level:1},
+  {text:'Two triangles have two pairs of congruent angles with the included side also congruent.', ans:'ASA', level:2},
+  {text:'Two triangles have two pairs of congruent angles and a pair of congruent sides that is NOT included between them.', ans:'AAS', level:2},
+  {text:'Two right triangles have congruent hypotenuses and one pair of congruent legs.', ans:'HL', level:3},
+];
+topics.cs_post = {
+  label:'Congruence Postulate', group:'cs',
+  hint:'SSS, SAS, ASA, AAS, and HL (right triangles only) are the five ways to prove two triangles congruent.',
+  gen(d){
+    const lvl = d==='easy'?1: d==='medium'?2:3;
+    const pool = CONGRUENCE_SCENARIOS.filter(s=>s.level<=lvl);
+    const s = choice(pool.length? pool : CONGRUENCE_SCENARIOS);
+    const allNames=['SSS','SAS','ASA','AAS','HL'];
+    return { prompt:`Which postulate or theorem proves the triangles congruent? ${s.text}`,
+      answer:s.ans, kind:'label',
+      distract:()=> shuffle(allNames.filter(n=>n!==s.ans)).slice(0,3),
+      solution:`This matches the ${s.ans} congruence criterion.` };
+  }
+};
+
+topics.cs_sim = {
+  label:'Similar Triangles — Missing Side', group:'cs',
+  hint:'In similar triangles, corresponding sides are proportional: set up a proportion and cross-multiply.',
+  gen(d){
+    if(d==='easy'){
+      const k=choice([2,3,4]); const a=randInt(2,9); const b=randInt(2,9);
+      const A=a*k, B=b*k;
+      return { prompt:`△ABC ~ △DEF. Side a = ${a} corresponds to side d = ${A}. Side b = ${b} corresponds to side e. Find e.`,
+        answer:`${B}`, kind:'num',
+        distract:()=>numDistractors(B,{spread:5,min:1}),
+        solution:`Scale factor = ${A}/${a} = ${k}. So e = ${b} × ${k} = ${B}.` };
+    }
+    if(d==='medium'){
+      const q=choice([2,3,4]); const p=q+choice([1,2]); // p/q scale factor
+      const a=q*randInt(1,5); const A=a*p/q; const b=q*randInt(1,5); const B=b*p/q;
+      return { prompt:`△ABC ~ △DEF with scale factor ${p}/${q} (small to large). Side a = ${a} corresponds to side d. Side b = ${b} corresponds to side e = ${B}. Find side a's image, d.`,
+        answer:`${A}`, kind:'num',
+        distract:()=>numDistractors(A,{spread:5,min:1}),
+        solution:`d = a × (${p}/${q}) = ${a} × ${p}/${q} = ${A}.` };
+    }
+    const a=randInt(4,12), A=randInt(a+3,a+20), b=randInt(3,10);
+    const B=round1(b*A/a);
+    return { prompt:`△ABC ~ △DEF. a = ${a}, the corresponding side d = ${A}, and b = ${b}. Find e (the side corresponding to b). Round to the nearest tenth.`,
+      answer:`${B}`, kind:'num',
+      distract:()=>numDistractors(B,{decimals:true,spread:3,min:0.5}),
+      solution:`Set up a proportion: ${a}/${A} = ${b}/e. Cross-multiply and solve: e = ${b} × ${A} / ${a} ≈ ${B}.` };
+  }
+};
+
+/* ---------- 4. RIGHT TRIANGLES & TRIG ---------- */
+topics.rt_pyth = {
+  label:'Pythagorean Theorem', group:'rt',
+  hint:'a² + b² = c², where c is the hypotenuse (the side opposite the right angle).',
+  gen(d){
+    const trip = choice(PY_TRIPLES);
+    const [a,b,c]=shuffle([trip[0],trip[1]]).concat(trip[2]);
+    if(d==='easy'){
+      return { prompt:`A right triangle has legs of length ${a} and ${b}. Find the length of the hypotenuse.`,
+        answer:`${c}`, kind:'num',
+        distract:()=>numDistractors(c,{spread:4,min:1}),
+        solution:`c² = a² + b² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${a*a+b*b}, so c = √${a*a+b*b} = ${c}.` };
+    }
+    if(d==='medium'){
+      return { prompt:`A right triangle has a hypotenuse of length ${c} and one leg of length ${a}. Find the length of the other leg.`,
+        answer:`${b}`, kind:'num',
+        distract:()=>numDistractors(b,{spread:4,min:1}),
+        solution:`leg² = c² − a² = ${c}² − ${a}² = ${c*c} − ${a*a} = ${c*c-a*a}, so the leg = √${c*c-a*a} = ${b}.` };
+    }
+    const x=randInt(4,20), y=randInt(4,20);
+    const h=round1(Math.sqrt(x*x+y*y));
+    return { prompt:`A right triangle has legs of length ${x} and ${y}. Find the length of the hypotenuse. Round to the nearest tenth.`,
+      answer:`${h}`, kind:'num',
+      distract:()=>numDistractors(h,{decimals:true,spread:3,min:1}),
+      solution:`c² = ${x}² + ${y}² = ${x*x+y*y}, so c = √${x*x+y*y} ≈ ${h}.` };
+  }
+};
+
+topics.rt_special = {
+  label:'Special Right Triangles', group:'rt',
+  hint:'45-45-90: legs are equal, hypotenuse = leg×√2. 30-60-90: hypotenuse = 2×(short leg), long leg = (short leg)×√3.',
+  gen(d){
+    if(d==='easy'){
+      const leg=randInt(2,12);
+      const r=withRadicalAlt(leg,2);
+      return { prompt:`A 45-45-90 triangle has legs of length ${leg}. Find the length of the hypotenuse.`,
+        answer:r.answer, kind:'radical', alt:r.alt,
+        distract:()=>[`${leg}√3`, `${leg*2}`, `${leg}`],
+        solution:`In a 45-45-90 triangle, hypotenuse = leg × √2 = ${leg}√2.` };
+    }
+    if(d==='medium'){
+      const short=randInt(2,15); const hyp=2*short;
+      return { prompt:`A 30-60-90 triangle has a short leg of length ${short}. Find the length of the hypotenuse.`,
+        answer:`${hyp}`, kind:'num',
+        distract:()=>numDistractors(hyp,{spread:4,min:1}),
+        solution:`In a 30-60-90 triangle, hypotenuse = 2 × (short leg) = 2 × ${short} = ${hyp}.` };
+    }
+    const short=randInt(2,14);
+    const r=withRadicalAlt(short,3);
+    return { prompt:`A 30-60-90 triangle has a short leg of length ${short}. Find the length of the long leg.`,
+      answer:r.answer, kind:'radical', alt:r.alt,
+      distract:()=>[`${short}√2`, `${short*2}`, `${short}`],
+      solution:`In a 30-60-90 triangle, long leg = (short leg) × √3 = ${short}√3.` };
+  }
+};
+
+const TRIG_ANGLES=[20,25,30,35,40,50,55,60,65,70];
+topics.rt_trigside = {
+  label:'Trig Ratios — Find a Side', group:'rt',
+  hint:'SOH-CAH-TOA: sin = opp/hyp, cos = adj/hyp, tan = opp/adj.',
+  gen(d){
+    const angle=choice(TRIG_ANGLES);
+    if(d==='easy'){
+      const adj=randInt(5,30); const opp=round1(adj*Math.tan(angle*Math.PI/180));
+      return { prompt:`In a right triangle, one acute angle measures ${angle}°, and the side adjacent to it has length ${adj}. Find the length of the side opposite this angle. Round to the nearest tenth.`,
+        answer:`${opp}`, kind:'num',
+        distract:()=>numDistractors(opp,{decimals:true,spread:Math.max(2,Math.round(opp*0.25))}),
+        solution:`tan(${angle}°) = opposite/adjacent, so opposite = ${adj} × tan(${angle}°) ≈ ${opp}.` };
+    }
+    if(d==='medium'){
+      const hyp=randInt(10,40); const opp=round1(hyp*Math.sin(angle*Math.PI/180));
+      return { prompt:`In a right triangle, one acute angle measures ${angle}°, and the hypotenuse has length ${hyp}. Find the length of the side opposite this angle. Round to the nearest tenth.`,
+        answer:`${opp}`, kind:'num',
+        distract:()=>numDistractors(opp,{decimals:true,spread:Math.max(2,Math.round(opp*0.25))}),
+        solution:`sin(${angle}°) = opposite/hypotenuse, so opposite = ${hyp} × sin(${angle}°) ≈ ${opp}.` };
+    }
+    const hyp=randInt(10,40); const adj=round1(hyp*Math.cos(angle*Math.PI/180));
+    return { prompt:`In a right triangle, one acute angle measures ${angle}°, and the hypotenuse has length ${hyp}. Find the length of the side adjacent to this angle. Round to the nearest tenth.`,
+      answer:`${adj}`, kind:'num',
+      distract:()=>numDistractors(adj,{decimals:true,spread:Math.max(2,Math.round(adj*0.25))}),
+      solution:`cos(${angle}°) = adjacent/hypotenuse, so adjacent = ${hyp} × cos(${angle}°) ≈ ${adj}.` };
+  }
+};
+
+topics.rt_trigangle = {
+  label:'Trig Ratios — Find an Angle', group:'rt',
+  hint:'Use inverse trig functions: sin⁻¹, cos⁻¹, tan⁻¹, when you know two sides.',
+  gen(d){
+    if(d==='easy'){
+      const adj=randInt(5,20); const opp=randInt(5,20);
+      const angle=Math.round(Math.atan(opp/adj)*180/Math.PI);
+      return { prompt:`In a right triangle, the side opposite an acute angle has length ${opp}, and the side adjacent to it has length ${adj}. Find the angle. Round to the nearest degree.`,
+        answer:`${angle}°`, kind:'deg',
+        distract:()=>numDistractors(angle,{suffix:'°',min:1,spread:8}),
+        solution:`tan(θ) = opposite/adjacent = ${opp}/${adj}, so θ = tan⁻¹(${opp}/${adj}) ≈ ${angle}°.` };
+    }
+    if(d==='medium'){
+      const hyp=randInt(15,40); const opp=randInt(5,hyp-3);
+      const angle=Math.round(Math.asin(opp/hyp)*180/Math.PI);
+      return { prompt:`In a right triangle, the side opposite an acute angle has length ${opp}, and the hypotenuse has length ${hyp}. Find the angle. Round to the nearest degree.`,
+        answer:`${angle}°`, kind:'deg',
+        distract:()=>numDistractors(angle,{suffix:'°',min:1,spread:8}),
+        solution:`sin(θ) = opposite/hypotenuse = ${opp}/${hyp}, so θ = sin⁻¹(${opp}/${hyp}) ≈ ${angle}°.` };
+    }
+    const hyp=randInt(15,40); const adj=randInt(5,hyp-3);
+    const angle=Math.round(Math.acos(adj/hyp)*180/Math.PI);
+    return { prompt:`In a right triangle, the side adjacent to an acute angle has length ${adj}, and the hypotenuse has length ${hyp}. Find the angle. Round to the nearest degree.`,
+      answer:`${angle}°`, kind:'deg',
+      distract:()=>numDistractors(angle,{suffix:'°',min:1,spread:8}),
+      solution:`cos(θ) = adjacent/hypotenuse = ${adj}/${hyp}, so θ = cos⁻¹(${adj}/${hyp}) ≈ ${angle}°.` };
+  }
+};
+
+/* ---------- 5. POLYGONS & QUADRILATERALS ---------- */
+topics.poly_int = {
+  label:'Interior Angle Sum', group:'poly',
+  hint:'Sum of interior angles = (n − 2) × 180°, where n is the number of sides.',
+  gen(d){
+    if(d==='easy'){
+      const n=randInt(5,12); const sum=(n-2)*180;
+      return { prompt:`Find the sum of the interior angles of a polygon with ${n} sides.`,
+        answer:`${sum}°`, kind:'deg',
+        distract:()=>numDistractors(sum,{suffix:'°',min:180,spread:180}),
+        solution:`Sum = (n − 2) × 180° = (${n} − 2) × 180° = ${sum}°.` };
+    }
+    if(d==='medium'){
+      const n=randInt(5,15); const sum=(n-2)*180;
+      return { prompt:`The sum of the interior angles of a polygon is ${sum}°. How many sides does the polygon have?`,
+        answer:`${n}`, kind:'num',
+        distract:()=>numDistractors(n,{spread:3,min:3}),
+        solution:`(n − 2) × 180° = ${sum}°, so n − 2 = ${sum/180}, and n = ${n}.` };
+    }
+    const n=choice([5,6,8,9,10,12,15,18,20]); const one=round1((n-2)*180/n);
+    return { prompt:`Find the measure of ONE interior angle of a REGULAR polygon with ${n} sides. Round to the nearest tenth if needed.`,
+      answer:`${one}°`, kind:'deg',
+      distract:()=>numDistractors(one,{decimals:true,suffix:'°',min:1,spread:20}),
+      solution:`Each interior angle = (n − 2) × 180° / n = (${n} − 2) × 180° / ${n} ≈ ${one}°.` };
+  }
+};
+
+topics.poly_ext = {
+  label:'Exterior Angle Sum', group:'poly',
+  hint:'The exterior angles of any convex polygon always sum to 360°. For a regular polygon, each exterior angle = 360°/n.',
+  gen(d){
+    const divisors=[3,4,5,6,8,9,10,12,15,18,20,24];
+    if(d==='easy'){
+      const n=choice(divisors); const ext=360/n;
+      return { prompt:`Find the measure of ONE exterior angle of a REGULAR polygon with ${n} sides.`,
+        answer:`${ext}°`, kind:'deg',
+        distract:()=>numDistractors(ext,{suffix:'°',min:1,spread:15}),
+        solution:`Each exterior angle = 360° / n = 360° / ${n} = ${ext}°.` };
+    }
+    if(d==='medium'){
+      const n=choice(divisors); const ext=360/n;
+      return { prompt:`Each exterior angle of a regular polygon measures ${ext}°. How many sides does the polygon have?`,
+        answer:`${n}`, kind:'num',
+        distract:()=>numDistractors(n,{spread:3,min:3}),
+        solution:`n = 360° / exterior angle = 360° / ${ext}° = ${n}.` };
+    }
+    const n=choice(divisors); const ext=360/n; const interior=180-ext;
+    return { prompt:`Each interior angle of a regular polygon measures ${interior}°. How many sides does the polygon have?`,
+      answer:`${n}`, kind:'num',
+      distract:()=>numDistractors(n,{spread:3,min:3}),
+      solution:`Exterior angle = 180° − ${interior}° = ${ext}°. Then n = 360° / ${ext}° = ${n}.` };
+  }
+};
+
+topics.poly_para = {
+  label:'Parallelogram Properties', group:'poly',
+  hint:'Opposite sides are equal. Opposite angles are equal. Consecutive angles are supplementary (sum to 180°).',
+  gen(d){
+    if(d==='easy'){
+      const x=randInt(5,40);
+      return { prompt:`In parallelogram ABCD, AB = ${x}. Opposite side CD = ?`,
+        answer:`${x}`, kind:'num',
+        distract:()=>numDistractors(x,{spread:5,min:1}),
+        solution:`Opposite sides of a parallelogram are congruent, so CD = AB = ${x}.` };
+    }
+    if(d==='medium'){
+      const x=randInt(20,160); const other=180-x;
+      return { prompt:`In parallelogram ABCD, m∠A = ${x}°. Find m∠B (a consecutive angle).`,
+        answer:`${other}°`, kind:'deg',
+        distract:()=>[`${x}°`, `${90-Math.abs(90-x)}°`, `${x+10}°`],
+        solution:`Consecutive angles in a parallelogram are supplementary, so m∠B = 180° − ${x}° = ${other}°.` };
+    }
+    const e=algEq([5,20],[1,5],[-10,30]);
+    return { prompt:`In parallelogram ABCD, AB = (${exprStr(e.a,e.b)}) and the opposite side CD = (${exprStr(e.c,e.d)}). Solve for x, then find AB.`,
+      answer:`${e.val}`, kind:'num',
+      distract:()=>numDistractors(e.val,{spread:6,min:1}),
+      solution:`Opposite sides are equal: ${exprStr(e.a,e.b)} = ${exprStr(e.c,e.d)}. Solving gives x = ${e.x}, so AB = ${e.val}.` };
+  }
+};
+
+/* ---------- 6. CIRCLES ---------- */
+topics.cir_ca = {
+  label:'Circumference & Area', group:'cir',
+  hint:'Circumference = 2πr. Area = πr². Use the diameter d = 2r if only the diameter is given.',
+  gen(d){
+    if(d==='easy'){
+      const r=randInt(2,15); const coeff=2*r; const p=withPiAlt(coeff);
+      return { prompt:`Find the circumference of a circle with radius ${r}. Leave your answer in terms of π.`,
+        answer:p.answer, kind:'pi', alt:p.alt,
+        distract:()=>[`${r}π`,`${coeff+2}π`,`${r*r}π`],
+        solution:`Circumference = 2πr = 2π(${r}) = ${coeff}π.` };
+    }
+    if(d==='medium'){
+      const r=randInt(2,15); const coeff=r*r; const p=withPiAlt(coeff);
+      return { prompt:`Find the area of a circle with radius ${r}. Leave your answer in terms of π.`,
+        answer:p.answer, kind:'pi', alt:p.alt,
+        distract:()=>[`${2*r}π`,`${coeff+4}π`,`${coeff-4>0?coeff-4:coeff+6}π`],
+        solution:`Area = πr² = π(${r})² = ${coeff}π.` };
+    }
+    const dEven=randInt(2,15)*2; const r=dEven/2; const coeff=r*r; const p=withPiAlt(coeff);
+    return { prompt:`A circle has a diameter of ${dEven}. Find its area. Leave your answer in terms of π.`,
+      answer:p.answer, kind:'pi', alt:p.alt,
+      distract:()=>[`${dEven*dEven}π`,`${2*r}π`,`${coeff+6}π`],
+      solution:`radius = diameter / 2 = ${r}. Area = πr² = π(${r})² = ${coeff}π.` };
+  }
+};
+
+topics.cir_arc = {
+  label:'Central Angle & Arc Length', group:'cir',
+  hint:'Arc length = (central angle / 360°) × 2πr. The central angles around a full circle sum to 360°.',
+  gen(d){
+    if(d==='easy'){
+      const a1=randInt(40,150); const a2=randInt(40,300-a1); const a3=360-a1-a2;
+      return { prompt:`Three central angles around the center of a circle measure ${a1}°, ${a2}°, and x°, and together they make a full circle. Solve for x.`,
+        answer:`${a3}°`, kind:'deg',
+        distract:()=>numDistractors(a3,{suffix:'°',min:1,spread:15}),
+        solution:`The central angles around a point sum to 360°: ${a1} + ${a2} + x = 360, so x = ${a3}.` };
+    }
+    /* Combos chosen so (theta/360)*2*r is always a whole number. */
+    const combos=[{theta:180,rMult:1},{theta:90,rMult:2},{theta:120,rMult:3},{theta:60,rMult:3},{theta:30,rMult:6},{theta:270,rMult:2}];
+    const c=choice(combos); const k=randInt(1,6); const r=c.rMult*k;
+    const coeff=Math.round((c.theta/360)*2*r);
+    const exactVal=(c.theta/360)*2*Math.PI*r;
+    if(d==='medium'){
+      return { prompt:`Find the arc length for a central angle of ${c.theta}° in a circle with radius ${r}. Leave your answer in terms of π.`,
+        answer:`${coeff}π`, kind:'pi', alt:[exactVal.toFixed(1), exactVal.toFixed(2)],
+        distract:()=>[`${r}π`, `${c.theta}π`, `${2*r}π`],
+        solution:`Arc length = (θ/360°) × 2πr = (${c.theta}/360) × 2π(${r}) = ${coeff}π.` };
+    }
+    return { prompt:`An arc has length ${coeff}π and lies on a circle with radius ${r}. Find the central angle θ that intercepts this arc.`,
+      answer:`${c.theta}°`, kind:'deg',
+      distract:()=>[`${Math.round(c.theta/2)}°`, `${Math.min(c.theta*2,350)}°`, `${c.theta+30<=350?c.theta+30:c.theta-30}°`],
+      solution:`Arc length = (θ/360°) × 2πr, so θ = (arc length ÷ 2πr) × 360° = (${coeff}π ÷ 2π(${r})) × 360° = ${c.theta}°.` };
+  }
+};
+
+topics.cir_insc = {
+  label:'Inscribed Angle', group:'cir',
+  hint:'An inscribed angle is always half the measure of its intercepted arc.',
+  gen(d){
+    if(d==='easy'){
+      const arc=2*randInt(10,150); const angle=arc/2;
+      return { prompt:`An inscribed angle intercepts an arc measuring ${arc}°. Find the measure of the inscribed angle.`,
+        answer:`${angle}°`, kind:'deg',
+        distract:()=>numDistractors(angle,{suffix:'°',min:1,spread:10}),
+        solution:`Inscribed angle = (1/2) × arc = (1/2) × ${arc}° = ${angle}°.` };
+    }
+    if(d==='medium'){
+      const angle=randInt(10,90); const arc=angle*2;
+      return { prompt:`An inscribed angle measures ${angle}°. Find the measure of its intercepted arc.`,
+        answer:`${arc}°`, kind:'deg',
+        distract:()=>numDistractors(arc,{suffix:'°',min:1,spread:20}),
+        solution:`Intercepted arc = 2 × inscribed angle = 2 × ${angle}° = ${arc}°.` };
+    }
+    const e=algEq([5,20],[1,5],[-10,25]);
+    return { prompt:`∠ABC and ∠ADC both intercept the same arc AC, so they are congruent. m∠ABC = (${exprStr(e.a,e.b)})° and m∠ADC = (${exprStr(e.c,e.d)})°. Solve for x, then find m∠ABC.`,
+      answer:`${e.val}°`, kind:'deg',
+      distract:()=>numDistractors(e.val,{suffix:'°',min:1}),
+      solution:`Inscribed angles that intercept the same arc are congruent: ${exprStr(e.a,e.b)} = ${exprStr(e.c,e.d)}. Solving gives x = ${e.x}, so m∠ABC = ${e.val}°.` };
+  }
+};
+
+/* ---------- 7. AREA, SURFACE AREA & VOLUME ---------- */
+topics.vol_area = {
+  label:'Area of Plane Figures', group:'vol',
+  hint:'Triangle: A = ½bh. Trapezoid: A = ½(b₁+b₂)h. Kite/Rhombus: A = ½d₁d₂.',
+  gen(d){
+    if(d==='easy'){
+      let b,h; do{ b=randInt(4,24); h=randInt(4,24); }while((b*h)%2!==0);
+      const area=(b*h)/2;
+      return { prompt:`Find the area of a triangle with base ${b} and height ${h}.`,
+        answer:`${area}`, kind:'num',
+        distract:()=>numDistractors(area,{spread:Math.max(4,Math.round(area*0.2))}),
+        solution:`Area = ½ × base × height = ½ × ${b} × ${h} = ${area}.` };
+    }
+    if(d==='medium'){
+      let b1,b2,h; do{ b1=randInt(4,20); b2=randInt(4,20); h=randInt(4,20); }while(((b1+b2)*h)%2!==0);
+      const area=((b1+b2)*h)/2;
+      return { prompt:`Find the area of a trapezoid with parallel sides ${b1} and ${b2}, and height ${h}.`,
+        answer:`${area}`, kind:'num',
+        distract:()=>numDistractors(area,{spread:Math.max(4,Math.round(area*0.2))}),
+        solution:`Area = ½ × (b₁ + b₂) × h = ½ × (${b1} + ${b2}) × ${h} = ${area}.` };
+    }
+    let d1,d2; do{ d1=randInt(4,26); d2=randInt(4,26); }while((d1*d2)%2!==0);
+    const area=(d1*d2)/2;
+    return { prompt:`A rhombus has diagonals of length ${d1} and ${d2}. Find its area.`,
+      answer:`${area}`, kind:'num',
+      distract:()=>numDistractors(area,{spread:Math.max(4,Math.round(area*0.2))}),
+      solution:`Area = ½ × d₁ × d₂ = ½ × ${d1} × ${d2} = ${area}.` };
+  }
+};
+
+topics.vol_sa = {
+  label:'Surface Area', group:'vol',
+  hint:'Rectangular prism: SA = 2(lw+lh+wh). Cylinder: SA = 2πr²+2πrh. Cone: SA = πr²+πrl.',
+  gen(d){
+    if(d==='easy'){
+      const l=randInt(2,12), w=randInt(2,12), h=randInt(2,12);
+      const sa=2*(l*w+l*h+w*h);
+      return { prompt:`Find the surface area of a rectangular prism with length ${l}, width ${w}, and height ${h}.`,
+        answer:`${sa}`, kind:'num',
+        distract:()=>numDistractors(sa,{spread:Math.max(6,Math.round(sa*0.15))}),
+        solution:`SA = 2(lw + lh + wh) = 2(${l*w} + ${l*h} + ${w*h}) = ${sa}.` };
+    }
+    if(d==='medium'){
+      const r=randInt(2,10), h=randInt(3,15);
+      const coeff=2*r*r+2*r*h; const p=withPiAlt(coeff);
+      return { prompt:`Find the surface area of a cylinder with radius ${r} and height ${h}. Leave your answer in terms of π.`,
+        answer:p.answer, kind:'pi', alt:p.alt,
+        distract:()=>[`${coeff+8}π`,`${2*r*h}π`,`${coeff-8>0?coeff-8:coeff+12}π`],
+        solution:`SA = 2πr² + 2πrh = 2π(${r})² + 2π(${r})(${h}) = ${2*r*r}π + ${2*r*h}π = ${coeff}π.` };
+    }
+    const trip=choice(PY_TRIPLES.filter(t=>t[0]<=8));
+    const r=trip[0], l=trip[2]; // use r as one leg, l as hypotenuse (slant height)
+    const coeff=r*r + r*l; const p=withPiAlt(coeff);
+    return { prompt:`A cone has radius ${r} and slant height ${l}. Find its total surface area (base + lateral). Leave your answer in terms of π.`,
+      answer:p.answer, kind:'pi', alt:p.alt,
+      distract:()=>[`${r*l}π`,`${r*r}π`,`${coeff+10}π`],
+      solution:`SA = πr² + πrl = π(${r})² + π(${r})(${l}) = ${r*r}π + ${r*l}π = ${coeff}π.` };
+  }
+};
+
+topics.vol_vol = {
+  label:'Volume', group:'vol',
+  hint:'Prism: V = lwh. Cylinder: V = πr²h. Cone: V = ⅓πr²h. Sphere: V = 4/3 πr³.',
+  gen(d){
+    if(d==='easy'){
+      const l=randInt(2,15), w=randInt(2,15), h=randInt(2,15);
+      const v=l*w*h;
+      return { prompt:`Find the volume of a rectangular prism with length ${l}, width ${w}, and height ${h}.`,
+        answer:`${v}`, kind:'num',
+        distract:()=>numDistractors(v,{spread:Math.max(8,Math.round(v*0.2))}),
+        solution:`V = l × w × h = ${l} × ${w} × ${h} = ${v}.` };
+    }
+    if(d==='medium'){
+      const r=randInt(2,10), h=randInt(3,15);
+      const coeff=r*r*h; const p=withPiAlt(coeff);
+      return { prompt:`Find the volume of a cylinder with radius ${r} and height ${h}. Leave your answer in terms of π.`,
+        answer:p.answer, kind:'pi', alt:p.alt,
+        distract:()=>[`${2*r*h}π`,`${r*h}π`,`${coeff+15}π`],
+        solution:`V = πr²h = π(${r})²(${h}) = ${coeff}π.` };
+    }
+    const r=choice([3,6,9]); const h=randInt(2,10);
+    const coeff=(r*r*h)/3; const p=withPiAlt(coeff);
+    return { prompt:`Find the volume of a cone with radius ${r} and height ${h}. Leave your answer in terms of π.`,
+      answer:p.answer, kind:'pi', alt:p.alt,
+      distract:()=>[`${r*r*h}π`,`${(r*r*h)/3+8}π`,`${round1((r*r*h)/2)}π`],
+      solution:`V = ⅓πr²h = ⅓π(${r})²(${h}) = ${coeff}π.` };
+  }
+};
+
+/* ---------- 8. COORDINATE GEOMETRY & TRANSFORMATIONS ---------- */
+topics.coord_dm = {
+  label:'Distance & Midpoint', group:'coord',
+  hint:'Midpoint = ((x₁+x₂)/2, (y₁+y₂)/2). Distance = √[(x₂−x₁)² + (y₂−y₁)²].',
+  gen(d){
+    if(d==='easy'){
+      const x1=randInt(-10,10), y1=randInt(-10,10);
+      const dx=2*randInt(-6,6), dy=2*randInt(-6,6);
+      const x2=x1+dx, y2=y1+dy;
+      const mx=(x1+x2)/2, my=(y1+y2)/2;
+      return { prompt:`Find the midpoint of the segment connecting (${x1}, ${y1}) and (${x2}, ${y2}).`,
+        answer:`(${mx}, ${my})`, kind:'point',
+        distract:()=>[`(${mx+2}, ${my})`,`(${mx}, ${my+2})`,`(${x1+x2}, ${y1+y2})`],
+        solution:`Midpoint = ((${x1}+${x2})/2, (${y1}+${y2})/2) = (${mx}, ${my}).` };
+    }
+    if(d==='medium'){
+      const trip=choice(PY_TRIPLES); const dx=trip[0], dy=trip[1], dist=trip[2];
+      const x1=randInt(-8,8), y1=randInt(-8,8); const x2=x1+dx, y2=y1+dy;
+      return { prompt:`Find the distance between (${x1}, ${y1}) and (${x2}, ${y2}).`,
+        answer:`${dist}`, kind:'num',
+        distract:()=>numDistractors(dist,{spread:4,min:1}),
+        solution:`Distance = √[(${x2}−${x1})² + (${y2}−${y1})²] = √[${dx}² + ${dy}²] = √${dx*dx+dy*dy} = ${dist}.` };
+    }
+    const x1=randInt(-8,8), y1=randInt(-8,8); const dx=randInt(3,14), dy=randInt(3,14);
+    const x2=x1+dx, y2=y1+dy; const dist=round1(Math.sqrt(dx*dx+dy*dy));
+    return { prompt:`Find the distance between (${x1}, ${y1}) and (${x2}, ${y2}). Round to the nearest tenth.`,
+      answer:`${dist}`, kind:'num',
+      distract:()=>numDistractors(dist,{decimals:true,spread:3,min:1}),
+      solution:`Distance = √[(${dx})² + (${dy})²] = √${dx*dx+dy*dy} ≈ ${dist}.` };
+  }
+};
+
+topics.coord_slope = {
+  label:'Slope & Parallel/Perpendicular', group:'coord',
+  hint:'Slope = (y₂−y₁)/(x₂−x₁). Parallel lines share the same slope. Perpendicular slopes are negative reciprocals.',
+  gen(d){
+    if(d==='easy'){
+      const x1=randInt(-8,8), y1=randInt(-8,8); let dx=randInt(-8,8); while(dx===0) dx=randInt(-8,8);
+      const dy=randInt(-8,8); const x2=x1+dx, y2=y1+dy;
+      const f=withFracAlt(dy,dx);
+      return { prompt:`Find the slope of the line through (${x1}, ${y1}) and (${x2}, ${y2}).`,
+        answer:f.answer, kind:'frac', alt:f.alt,
+        distract:()=>[fracStr(-dy,dx), fracStr(dy===0?1:dx,dy===0?1:dy), fracStr(dy,-dx)],
+        solution:`Slope = (${y2}−${y1}) / (${x2}−${x1}) = ${dy}/${dx} = ${f.answer}.` };
+    }
+    if(d==='medium'){
+      let n=randInt(-9,9); while(n===0) n=randInt(-9,9); let den=randInt(1,9);
+      const f=withFracAlt(n,den);
+      return { prompt:`A line has a slope of ${f.answer}. What is the slope of a line PARALLEL to it?`,
+        answer:f.answer, kind:'frac', alt:f.alt,
+        distract:()=>[fracStr(-n,den), fracStr(den,n), fracStr(den,-n)],
+        solution:`Parallel lines always have the same slope, so the slope is still ${f.answer}.` };
+    }
+    let n=randInt(-9,9); while(n===0) n=randInt(-9,9); let den=randInt(1,9); while(den===0) den=randInt(1,9);
+    const orig=withFracAlt(n,den);
+    const perp=withFracAlt(-den,n);
+    return { prompt:`A line has a slope of ${orig.answer}. What is the slope of a line PERPENDICULAR to it?`,
+      answer:perp.answer, kind:'frac', alt:perp.alt,
+      distract:()=>[orig.answer, fracStr(den,n), fracStr(-n,den)],
+      solution:`Perpendicular slopes are negative reciprocals. Flip ${orig.answer} and negate it: ${perp.answer}.` };
+  }
+};
+
+topics.coord_transf = {
+  label:'Translations & Reflections', group:'coord',
+  hint:'Translation (x,y)→(x+a, y+b) slides the point. Reflection over the x-axis negates y; over the y-axis negates x.',
+  gen(d){
+    const px=randInt(-9,9), py=randInt(-9,9);
+    if(d==='easy'){
+      const a=randInt(-8,8), b=randInt(-8,8);
+      const nx=px+a, ny=py+b;
+      return { prompt:`Point P(${px}, ${py}) is translated using the rule (x, y) → (x ${a>=0?'+':'−'} ${Math.abs(a)}, y ${b>=0?'+':'−'} ${Math.abs(b)}). Find the image of P.`,
+        answer:`(${nx}, ${ny})`, kind:'point',
+        distract:()=>[`(${px+a}, ${py})`,`(${px}, ${py+b})`,`(${px-a}, ${py-b})`],
+        solution:`Add ${a} to the x-coordinate and ${b} to the y-coordinate: (${px}+${a}, ${py}+${b}) = (${nx}, ${ny}).` };
+    }
+    if(d==='medium'){
+      const axis=choice(['x','y']);
+      const nx = axis==='x'? px : -px;
+      const ny = axis==='x'? -py : py;
+      return { prompt:`Point P(${px}, ${py}) is reflected over the ${axis}-axis. Find the image of P.`,
+        answer:`(${nx}, ${ny})`, kind:'point',
+        distract:()=>[`(${-px}, ${-py})`,`(${px}, ${py})`,`(${py}, ${px})`],
+        solution: axis==='x'? `Reflecting over the x-axis keeps x the same and negates y: (${px}, ${-py}).` : `Reflecting over the y-axis negates x and keeps y the same: (${-px}, ${py}).` };
+    }
+    return { prompt:`Point P(${px}, ${py}) is reflected over the line y = x. Find the image of P.`,
+      answer:`(${py}, ${px})`, kind:'point',
+      distract:()=>[`(${-py}, ${-px})`,`(${px}, ${py})`,`(${-px}, ${py})`],
+      solution:`Reflecting over the line y = x swaps the coordinates: (${px}, ${py}) → (${py}, ${px}).` };
+  }
+};
+
+topics.coord_rotdil = {
+  label:'Rotations & Dilations', group:'coord',
+  hint:'Rotation 180°: (x,y)→(−x,−y). Rotation 90° CCW: (x,y)→(−y,x). Dilation by k: (x,y)→(kx,ky).',
+  gen(d){
+    const px=randInt(-9,9)||3, py=randInt(-9,9)||2;
+    if(d==='easy'){
+      return { prompt:`Point P(${px}, ${py}) is rotated 180° about the origin. Find the image of P.`,
+        answer:`(${-px}, ${-py})`, kind:'point',
+        distract:()=>[`(${px}, ${-py})`,`(${-px}, ${py})`,`(${py}, ${px})`],
+        solution:`A 180° rotation about the origin maps (x, y) → (−x, −y) = (${-px}, ${-py}).` };
+    }
+    if(d==='medium'){
+      return { prompt:`Point P(${px}, ${py}) is rotated 90° counterclockwise about the origin. Find the image of P.`,
+        answer:`(${-py}, ${px})`, kind:'point',
+        distract:()=>[`(${py}, ${-px})`,`(${-px}, ${-py})`,`(${py}, ${px})`],
+        solution:`A 90° CCW rotation maps (x, y) → (−y, x) = (${-py}, ${px}).` };
+    }
+    const k=choice([2,3,'1/2','1/3']);
+    let nx,ny,kAns;
+    if(typeof k==='number'){ nx=px*k; ny=py*k; kAns=`${k}`; }
+    else {
+      const den=parseInt(k.split('/')[1]);
+      const bx=den*Math.round(px/den || 1); const by=den*Math.round(py/den || 1);
+      // ensure divisible
+      const px2 = bx===0? den : bx; const py2 = by===0? den : by;
+      nx=px2/den; ny=py2/den;
+      return { prompt:`Point P(${px2}, ${py2}) is dilated by a scale factor of ${k} centered at the origin. Find the image of P.`,
+        answer:`(${nx}, ${ny})`, kind:'point',
+        distract:()=>[`(${px2}, ${py2})`,`(${nx*2}, ${ny*2})`,`(${-nx}, ${-ny})`],
+        solution:`Multiply each coordinate by the scale factor ${k}: (${px2} × ${k}, ${py2} × ${k}) = (${nx}, ${ny}).` };
+    }
+    return { prompt:`Point P(${px}, ${py}) is dilated by a scale factor of ${kAns} centered at the origin. Find the image of P.`,
+      answer:`(${nx}, ${ny})`, kind:'point',
+      distract:()=>[`(${px}, ${py})`,`(${nx+2}, ${ny})`,`(${-nx}, ${-ny})`],
+      solution:`Multiply each coordinate by the scale factor ${kAns}: (${px} × ${kAns}, ${py} × ${kAns}) = (${nx}, ${ny}).` };
+  }
+};
+
+/* ============================= STATE ============================= */
+let stats={attempted:0,correct:0};
+let currentDiff='easy';
+let currentType='mc';
+let currentTopicKey=null;
+let currentProblem=null;
+let answered=false;
+
+let quizActive=false;
+let quizQueue=[];
+let quizIndex=0;
+let quizScore=0;
+
+/* ============================= RENDER SIDEBAR ============================= */
+function groupTopics(gid){ return Object.keys(topics).filter(k=>topics[k].group===gid); }
+
+function renderSidebar(){
+  const el=document.getElementById('sidebar');
+  el.innerHTML = GROUPS.map(g=>{
+    const items = groupTopics(g.id).map(k=>`<button class="topicbtn" data-key="${k}" onclick="selectTopic('${k}')">${topics[k].label}</button>`).join('');
+    return `<div class="grp">
+      <div class="grp-hdr" onclick="toggleGroup(this)" style="border-left:4px solid ${g.color};">
+        <span>${g.icon} ${g.name}</span><span class="grp-toggle">+</span>
+      </div>
+      <div class="grp-body">${items}</div>
+    </div>`;
+  }).join('');
+}
+function toggleGroup(hdr){
+  const body=hdr.nextElementSibling;
+  const open=body.classList.toggle('open');
+  hdr.querySelector('.grp-toggle').textContent = open? '−':'+';
+}
+function openGroupFor(key){
+  const gid=topics[key].group;
+  document.querySelectorAll('.grp').forEach(g=>{
+    const hdr=g.querySelector('.grp-hdr'); const body=g.querySelector('.grp-body');
+    const belongs = Array.from(body.querySelectorAll('.topicbtn')).some(b=>b.dataset.key===key);
+    if(belongs){ body.classList.add('open'); hdr.querySelector('.grp-toggle').textContent='−'; }
+  });
+}
+function markActiveTopic(key){
+  document.querySelectorAll('.topicbtn').forEach(b=>b.classList.toggle('active', b.dataset.key===key));
+}
+
+function selectTopic(key){
+  currentTopicKey=key;
+  openGroupFor(key);
+  markActiveTopic(key);
+  newProblem();
+}
+
+/* ============================= DIFF / TYPE PICKERS ============================= */
+document.getElementById('diffPick').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  currentDiff=b.dataset.d;
+  document.querySelectorAll('#diffPick button').forEach(x=>x.classList.toggle('active', x===b));
+  if(currentTopicKey && !quizActive) newProblem();
+});
+document.getElementById('typePick').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  currentType=b.dataset.t;
+  document.querySelectorAll('#typePick button').forEach(x=>x.classList.toggle('active', x===b));
+  if(currentTopicKey && !quizActive) newProblem();
+});
+
+/* ============================= PROBLEM RENDERING ============================= */
+function groupColor(gid){ return GROUPS.find(g=>g.id===gid).color; }
+
+function newProblem(){
+  if(!currentTopicKey){
+    document.getElementById('qTitle').innerHTML='';
+    document.getElementById('qBody').innerHTML='<p class="placeholder">Select a topic from the right panel, then press "New Problem".</p>';
+    return;
+  }
+  answered=false;
+  const t=topics[currentTopicKey];
+  currentProblem=t.gen(currentDiff);
+  renderProblem(t, currentProblem, currentType);
+}
+
+function starsFor(diff){ return diff==='easy'?'⭐': diff==='medium'?'⭐⭐':'⭐⭐⭐'; }
+
+function renderProblem(t, p, type){
+  const gid=t.group; const color=groupColor(gid);
+  document.getElementById('qTitle').innerHTML =
+    `<span class="badge" style="background:${color};">${t.label}</span><span class="stars">${starsFor(quizActive? p._diff||currentDiff : currentDiff)}</span>`;
+
+  let html = `<div class="qtext">${p.prompt}</div>`;
+
+  if(type==='mc'){
+    const wrongs = buildChoiceSet(p);
+    const opts = shuffle([p.answer, ...wrongs]);
+    html += `<div class="choices" id="choicesWrap">`;
+    opts.forEach(opt=>{
+      html += `<div class="choice" data-val="${opt.replace(/"/g,'&quot;')}" onclick="selectChoice(this)">${opt}</div>`;
+    });
+    html += `</div>`;
+  } else {
+    html += `<div class="fillrow"><input type="text" id="fillInput" placeholder="Type your answer" onkeydown="if(event.key==='Enter')submitFill()"><button onclick="submitFill()">Submit</button></div>`;
+  }
+
+  html += `<div class="hintbox" id="hintBox">💡 ${t.hint}</div>`;
+  html += `<div class="feedback" id="feedback"></div>`;
+
+  document.getElementById('qBody').innerHTML = html;
+  document.getElementById('hintBox').classList.remove('show');
+}
+
+function toggleHint(){
+  const hb=document.getElementById('hintBox');
+  if(hb) hb.classList.toggle('show');
+}
+
+function selectChoice(el){
+  if(answered) return;
+  answered=true;
+  const val=el.dataset.val;
+  const correct = answerMatches(val, currentProblem.answer, currentProblem.alt);
+  document.querySelectorAll('#choicesWrap .choice').forEach(c=>{
+    c.classList.add('disabled');
+    if(answerMatches(c.dataset.val, currentProblem.answer, currentProblem.alt)) c.classList.add('correct');
+  });
+  if(!correct) el.classList.add('wrong');
+  recordResult(correct);
+  showFeedback(correct);
+}
+
+function submitFill(){
+  if(answered) return;
+  const input=document.getElementById('fillInput');
+  const val=input.value;
+  if(val.trim()===''){ input.focus(); return; }
+  answered=true;
+  input.disabled=true;
+  const correct = answerMatches(val, currentProblem.answer, currentProblem.alt);
+  recordResult(correct);
+  showFeedback(correct);
+}
+
+function showFeedback(correct){
+  const fb=document.getElementById('feedback');
+  fb.classList.add('show');
+  fb.classList.add(correct?'ok':'bad');
+  fb.innerHTML = (correct? '✅ Correct!' : `❌ Not quite. The correct answer is <strong>${currentProblem.answer}</strong>.`) +
+    `<div class="sol"><strong>Solution:</strong> ${currentProblem.solution}</div>`;
+
+  if(quizActive){
+    setTimeout(()=>{ advanceQuiz(); }, 1400);
+  }
+}
+
+function recordResult(correct){
+  stats.attempted++;
+  if(correct) stats.correct++;
+  updateStatsBar();
+  if(quizActive && correct) quizScore++;
+}
+
+function updateStatsBar(){
+  document.getElementById('statAttempted').textContent = stats.attempted;
+  document.getElementById('statCorrect').textContent = stats.correct;
+  document.getElementById('statAcc').textContent = stats.attempted? Math.round(100*stats.correct/stats.attempted)+'%' : '—';
+}
+
+function resetStats(){
+  stats={attempted:0,correct:0};
+  updateStatsBar();
+}
+
+/* ============================= QUIZ MODE ============================= */
+function toggleQuizPanel(){
+  const qp=document.getElementById('quizPanel');
+  qp.style.display = qp.style.display==='none'? 'flex':'none';
+}
+function updateQuizSum(){
+  const mc=parseInt(document.getElementById('quizMC').value)||0;
+  const fl=parseInt(document.getElementById('quizFill').value)||0;
+  document.getElementById('quizSum').textContent = `${mc+fl} problems total: ${mc} Multiple Choice + ${fl} Fill-in`;
+}
+document.getElementById('quizMC').addEventListener('input', updateQuizSum);
+document.getElementById('quizFill').addEventListener('input', updateQuizSum);
+
+function startQuiz(){
+  const mcCount=Math.max(0, parseInt(document.getElementById('quizMC').value)||0);
+  const flCount=Math.max(0, parseInt(document.getElementById('quizFill').value)||0);
+  const total=mcCount+flCount;
+  if(total<1){ alert('Please choose at least one question.'); return; }
+  const keys=Object.keys(topics);
+  const diffs=['easy','medium','hard'];
+  const items=[];
+  for(let i=0;i<mcCount;i++) items.push({type:'mc'});
+  for(let i=0;i<flCount;i++) items.push({type:'fill'});
+  quizQueue = shuffle(items).map(it=>{
+    const key=choice(keys); const diff=choice(diffs);
+    return {key,diff,type:it.type};
+  });
+  quizActive=true; quizIndex=0; quizScore=0;
+  document.getElementById('quizStatusPanel').style.display='block';
+  document.getElementById('quizResultPanel').style.display='none';
+  document.getElementById('quizPanel').style.display='none';
+  runQuizQuestion();
+}
+
+function runQuizQuestion(){
+  if(quizIndex>=quizQueue.length){ finishQuiz(); return; }
+  const q=quizQueue[quizIndex];
+  document.getElementById('quizProgress').textContent = `Question ${quizIndex+1} / ${quizQueue.length}`;
+  const t=topics[q.key];
+  answered=false;
+  currentProblem = t.gen(q.diff);
+  currentProblem._diff=q.diff;
+  markActiveTopic(q.key);
+  openGroupFor(q.key);
+  renderProblem(t, currentProblem, q.type);
+}
+
+function advanceQuiz(){
+  quizIndex++;
+  runQuizQuestion();
+}
+
+function endQuiz(){
+  quizActive=false;
+  document.getElementById('quizStatusPanel').style.display='none';
+  document.getElementById('qTitle').innerHTML='';
+  document.getElementById('qBody').innerHTML='<p class="placeholder">Select a topic from the right panel, then press "New Problem".</p>';
+}
+
+function finishQuiz(){
+  quizActive=false;
+  document.getElementById('quizStatusPanel').style.display='none';
+  const total=quizQueue.length;
+  const pct = total? Math.round(100*quizScore/total):0;
+  const rp=document.getElementById('quizResultPanel');
+  rp.style.display='block';
+  rp.innerHTML = `<div class="quizsummary">
+    <div>🏁 Quiz complete!</div>
+    <div class="big">${quizScore} / ${total}</div>
+    <div>${pct}% correct</div>
+  </div>`;
+  document.getElementById('qTitle').innerHTML='';
+  document.getElementById('qBody').innerHTML='<p class="placeholder">Great work! Select a topic or start another quiz.</p>';
+}
+
+/* ============================= SUBMIT SCORE ============================= */
+function submitScore(){
+  const name=document.getElementById('studentName').value.trim();
+  if(!name){ alert('Please enter your name first.'); return; }
+  alert(`Nice work, ${name}! You've attempted ${stats.attempted} problems with ${stats.correct} correct (${stats.attempted? Math.round(100*stats.correct/stats.attempted):0}% accuracy).`);
+}
+
+/* ============================= INIT ============================= */
+renderSidebar();
+updateStatsBar();
+updateQuizSum();
+</script>
+</body>
+</html>
